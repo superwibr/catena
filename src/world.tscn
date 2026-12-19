@@ -1,0 +1,121 @@
+[gd_scene format=3 uid="uid://bau5a0wietpeo"]
+
+[ext_resource type="PackedScene" uid="uid://j84prmoi4pu" path="res://player.tscn" id="1_f3sb7"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_f3sb7"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_fj7yv"]
+sky_material = SubResource("ProceduralSkyMaterial_f3sb7")
+
+[sub_resource type="Environment" id="Environment_tlwt5"]
+background_mode = 2
+sky = SubResource("Sky_fj7yv")
+glow_enabled = true
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_f3sb7"]
+size = Vector3(20, 30, 1)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_gv5m4"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_fj7yv"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tlwt5"]
+size = Vector3(0.2, 0.2, 20)
+
+[node name="World" type="Node3D" unique_id=1023122773]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=702264874]
+environment = SubResource("Environment_tlwt5")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1262561169]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+shadow_enabled = true
+
+[node name="CSGBox3D" type="CSGBox3D" parent="." unique_id=1800803122]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10)
+size = Vector3(20, 30, 1)
+
+[node name="StaticBody3D2" type="StaticBody3D" parent="." unique_id=687205412]
+
+[node name="CSGBox3D3" type="CSGBox3D" parent="StaticBody3D2" unique_id=788008355]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, -15.132922, 0.28824806)
+size = Vector3(20, 30, 1)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D2" unique_id=866256046]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, -15.132922, 0.28824806)
+shape = SubResource("BoxShape3D_f3sb7")
+
+[node name="CSGBox3D2" type="CSGBox3D" parent="." unique_id=1948015397]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10)
+size = Vector3(20, 30, 1)
+
+[node name="Piton" type="StaticBody3D" parent="." unique_id=1434611933 groups=["grabbable"]]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 8.045671, 9.536743e-07, 9.631952)
+
+[node name="CSGCylinder3D" type="CSGCylinder3D" parent="Piton" unique_id=1258512123]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Piton" unique_id=1861865916]
+shape = SubResource("CylinderShape3D_gv5m4")
+
+[node name="Piton2" type="StaticBody3D" parent="." unique_id=1413480159 groups=["grabbable"]]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 1.4632778, 6.4716244, 9.631953)
+
+[node name="CSGCylinder3D" type="CSGCylinder3D" parent="Piton2" unique_id=312643645]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Piton2" unique_id=1381853739]
+shape = SubResource("CylinderShape3D_gv5m4")
+
+[node name="Piton3" type="StaticBody3D" parent="." unique_id=646398457 groups=["grabbable"]]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -2.654605, -10.109888, 9.631951)
+
+[node name="CSGCylinder3D" type="CSGCylinder3D" parent="Piton3" unique_id=1325277045]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Piton3" unique_id=816937659]
+shape = SubResource("CylinderShape3D_gv5m4")
+
+[node name="Piton4" type="StaticBody3D" parent="." unique_id=903520423 groups=["grabbable"]]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -3.7729368, -9.022421, -9.269643)
+
+[node name="CSGCylinder3D" type="CSGCylinder3D" parent="Piton4" unique_id=993950470]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Piton4" unique_id=808817035]
+shape = SubResource("CylinderShape3D_gv5m4")
+
+[node name="Piton5" type="StaticBody3D" parent="." unique_id=1777245177 groups=["grabbable"]]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 5.8737555, 5.9718246, -9.269644)
+
+[node name="CSGCylinder3D" type="CSGCylinder3D" parent="Piton5" unique_id=1000441989]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Piton5" unique_id=2064340412]
+shape = SubResource("CylinderShape3D_gv5m4")
+
+[node name="Piton6" type="StaticBody3D" parent="." unique_id=534387521 groups=["grabbable"]]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 2.8402529, 8.052584, -9.269643)
+
+[node name="CSGCylinder3D" type="CSGCylinder3D" parent="Piton6" unique_id=614318095]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Piton6" unique_id=683909654]
+shape = SubResource("CylinderShape3D_gv5m4")
+
+[node name="Piton7" type="StaticBody3D" parent="." unique_id=1912264079 groups=["grabbable"]]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 1.480361, 0.099695206, -9.269643)
+
+[node name="CSGCylinder3D" type="CSGCylinder3D" parent="Piton7" unique_id=94264796]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Piton7" unique_id=312524423]
+shape = SubResource("CylinderShape3D_gv5m4")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=1312037625 groups=["grabbable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.944151, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="StaticBody3D" unique_id=570118783]
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 20, 0, 0, 0)
+mesh = SubResource("BoxMesh_fj7yv")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1796385667]
+shape = SubResource("BoxShape3D_tlwt5")
+
+[node name="Player" parent="." unique_id=624292623 instance=ExtResource("1_f3sb7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16139221, -12.254493, 3.7999315)
