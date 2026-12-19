@@ -1,0 +1,102 @@
+#!/usr/bin/env sh
+set -e
+
+# Log only to stderr when attached to an interactive terminal (or forced via GODOTW_VERBOSE=1)
+log() {
+    if [ "${GODOTW_VERBOSE:-0}" = "1" ] || { [ -t 2 ] && [ "${GODOTW_QUIET:-0}" != "1" ]; }; then
+        printf '[godotw] %s\n' "$*" >&2
+    fi
+}
+
+err() {
+    printf '[godotw] Error: %s\n' "$*" >&2
+}
+
+# Locate properties file
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROPS_FILE="$SCRIPT_DIR/godot-wrapper.properties"
+PROJECT_DIR="$SCRIPT_DIR/src"
+
+if [ ! -f "$PROPS_FILE" ]; then
+    echo "Error: godot-wrapper.properties not found in $SCRIPT_DIR"
+    exit 1
+fi
+
+# Parse properties
+VERSION=$(grep "^godot_version=" "$PROPS_FILE" | cut -d'=' -f2 | tr -d '[:space:]')
+VARIANT=$(grep "^variant=" "$PROPS_FILE" | cut -d'=' -f2 | tr -d '[:space:]')
+
+# Setup cache & paths
+CACHE_DIR="$HOME/.godot-wrapper/godot/$VERSION/$VARIANT"
+mkdir -p "$CACHE_DIR"
+
+# Determine OS and executable name
+OS_NAME="$(uname -s)"
+case "$OS_NAME" in
+    Linux*)          
+        if [ "$VARIANT" = "mono" ]; then
+            GODOT_BIN_NAME="Godot_v${VERSION}-stable_mono_linux.x86_64"
+            # Mono zips extract into a subfolder (godot 4)
+            GODOT_EXE="$CACHE_DIR/Godot_v${VERSION}-stable_mono_linux_x86_64/$GODOT_BIN_NAME"
+        else
+            GODOT_BIN_NAME="Godot_v${VERSION}-stable_linux.x86_64"
+            GODOT_EXE="$CACHE_DIR/$GODOT_BIN_NAME"
+        fi
+        EXT="zip"
+        ;;
+    # Darwin*) GODOT_BIN_NAME="Godot_v${VERSION}-stable_macos.universal"; EXT="zip";; # I'm not handling the .app shenanigans
+    *)       echo "Unsupported OS: $OS_NAME"; exit 1;;
+esac
+
+# Download if missing
+if [ ! -f "$GODOT_EXE" ]; then
+    log "Godot $VERSION ($VARIANT) not found in cache. Downloading..."
+    URL="https://github.com/godotengine/godot/releases/download/${VERSION}-stable/${GODOT_BIN_NAME}.${EXT}"
+
+    # Download and extract
+    # Show progress bar only if stderr is a terminal, otherwise stay silent except on errors
+    if [ -t 2 ]; then
+        curl -fL --progress-bar -o "$CACHE_DIR/godot_download.zip" "$URL" >&2
+    else
+        curl -fsSL -o "$CACHE_DIR/godot_download.zip" "$URL"
+    fi
+
+    unzip -o -q "$CACHE_DIR/godot_download.zip" -d "$CACHE_DIR"
+    rm "$CACHE_DIR/godot_download.zip"
+    chmod +x "$GODOT_EXE"
+
+    log "Download complete."
+fi
+
+# Create project if none
+if [ ! -f "$PROJECT_DIR/project.godot" ]; then
+    log "Initializing project in $PROJECT_DIR..."
+    mkdir -p "$PROJECT_DIR"
+    touch "$PROJECT_DIR/project.godot"
+
+    if [ -t 2 ]; then
+        "$GODOT_EXE" --path "$PROJECT_DIR" --headless -e --quit
+    else
+        "$GODOT_EXE" --path "$PROJECT_DIR" --headless -e --quit >/dev/null 2>&1 || true
+    fi
+    
+fi
+
+# Execute and pass all arguments
+
+# Only inject --path if the caller didn't already specify --path, --version, or --help
+HAS_PATH_OR_INFO=0
+for arg in "$@"; do
+    case "$arg" in
+        --path|--path=*|--version|--help|-h)
+            HAS_PATH_OR_INFO=1
+            break
+            ;;
+    esac
+done
+
+if [ "$HAS_PATH_OR_INFO" -eq 1 ]; then
+    exec "$GODOT_EXE" "$@"
+else
+    exec "$GODOT_EXE" --path "$PROJECT_DIR" "$@"
+fi
