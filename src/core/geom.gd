@@ -1,29 +1,43 @@
 class_name Geom
-## Shared helpers. Cylinder meshes used with this must have height = 1.0.
+## Shared placement helpers.
+## Cylinder meshes used here must have height = 1.0.
 ## Segments are built from explicit orthonormal columns with the length
-## baked into the Y column, so the stretch always runs along the segment
-## itself — never along a world axis — and can never shear the mesh.
+## baked into the Y column, so stretching can never shear the mesh.
 
-static func place_segment(mi: MeshInstance3D, a: Vector3, b: Vector3) -> void:
-	var d := b - a
-	var len := d.length()
-	if len < 0.01:
-		mi.visible = false
+
+static func place_segment(mesh_instance: MeshInstance3D, point_a: Vector3, point_b: Vector3) -> void:
+	var delta := point_b - point_a
+	var length := delta.length()
+
+	if length < 0.01:
+		mesh_instance.visible = false
 		return
-	mi.visible = true
-	var y := d / len
-	var ref := Vector3.UP
-	if absf(y.dot(ref)) > 0.99:
-		ref = Vector3.FORWARD
-	var x := ref.cross(y).normalized()
-	var z := x.cross(y)
-	mi.global_transform = Transform3D(Basis(x, y * len, z), (a + b) * 0.5)
 
-static func segment_rotation(a: Vector3, b: Vector3) -> Basis:
-	var dir := (b - a).normalized()
-	var ref := Vector3.UP
-	if absf(dir.dot(ref)) > 0.99:
-		ref = Vector3.FORWARD
-	var x := ref.cross(dir).normalized()
-	var z := x.cross(dir)
-	return Basis(x, dir, z)
+	mesh_instance.visible = true
+
+	var y_axis := delta / length
+
+	var reference := Vector3.UP
+	if absf(y_axis.dot(reference)) > 0.99:
+		reference = Vector3.FORWARD
+
+	var x_axis := reference.cross(y_axis).normalized()
+	var z_axis := x_axis.cross(y_axis)
+
+	var basis := Basis(x_axis, y_axis * length, z_axis)
+	var midpoint := (point_a + point_b) * 0.5
+
+	mesh_instance.global_transform = Transform3D(basis, midpoint)
+
+
+static func segment_rotation(point_a: Vector3, point_b: Vector3) -> Basis:
+	var direction := (point_b - point_a).normalized()
+
+	var reference := Vector3.UP
+	if absf(direction.dot(reference)) > 0.99:
+		reference = Vector3.FORWARD
+
+	var x_axis := reference.cross(direction).normalized()
+	var z_axis := x_axis.cross(direction)
+
+	return Basis(x_axis, direction, z_axis)

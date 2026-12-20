@@ -1,8 +1,14 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene format=3 uid="uid://cdvwjlngsu8ou"]
 
-[ext_resource type="Script" path="res://player/player.gd" id="1"]
+[ext_resource type="Script" uid="uid://bq7i16s1ovspd" path="res://player/player.gd" id="1"]
+[ext_resource type="PackedScene" path="res://player/arm.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://player/leg.tscn" id="3"]
 
-[sub_resource type="CapsuleShape3D" id="shape"]
+[sub_resource type="CapsuleShape3D" id="shape_body"]
+radius = 0.35
+height = 1.7
+
+[sub_resource type="CapsuleMesh" id="mesh_body"]
 radius = 0.35
 height = 1.7
 
@@ -11,9 +17,9 @@ albedo_color = Color(0.16, 0.17, 0.2, 1)
 metallic = 0.7
 roughness = 0.45
 
-[sub_resource type="CapsuleMesh" id="mesh_body"]
-radius = 0.35
-height = 1.7
+[sub_resource type="SphereMesh" id="mesh_core"]
+radius = 0.12
+height = 0.24
 
 [sub_resource type="StandardMaterial3D" id="mat_core"]
 albedo_color = Color(0.2, 0.9, 1, 1)
@@ -21,15 +27,11 @@ emission_enabled = true
 emission = Color(0.2, 0.9, 1, 1)
 emission_energy_multiplier = 3.0
 
-[sub_resource type="SphereMesh" id="mesh_core"]
-radius = 0.12
-height = 0.24
-
 [sub_resource type="CylinderMesh" id="mesh_rope"]
 top_radius = 0.02
 bottom_radius = 0.02
 height = 1.0
-radial_segments = 6
+radial_segments = 8
 
 [sub_resource type="StandardMaterial3D" id="mat_rope"]
 albedo_color = Color(0.2, 0.95, 1, 1)
@@ -37,63 +39,65 @@ emission_enabled = true
 emission = Color(0.2, 0.95, 1, 1)
 emission_energy_multiplier = 2.0
 
-[sub_resource type="BoxMesh" id="mesh_arm"]
-size = Vector3(0.12, 0.12, 0.45)
-
-[node name="Player" type="RigidBody3D"]
+[node name="Player" type="RigidBody3D" unique_id=594476752]
+collision_layer = 8
+collision_mask = 3
 mass = 80.0
 can_sleep = false
 continuous_cd = true
 linear_damp = 0.05
 angular_damp = 0.3
-collision_layer = 8
-collision_mask = 3
 script = ExtResource("1")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-shape = SubResource("shape")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2033551424]
+shape = SubResource("shape_body")
 
-[node name="BodyMesh" type="MeshInstance3D" parent="."]
+[node name="BodyMesh" type="MeshInstance3D" parent="." unique_id=2115061870]
 mesh = SubResource("mesh_body")
 surface_material_override/0 = SubResource("mat_body")
 
-[node name="Core" type="MeshInstance3D" parent="."]
+[node name="Core" type="MeshInstance3D" parent="." unique_id=1142015186]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, -0.3)
+visible = false
 mesh = SubResource("mesh_core")
 surface_material_override/0 = SubResource("mat_core")
 
-[node name="ArmL" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 0.35, -0.35)
+[node name="ShoulderL" type="Node3D" parent="." unique_id=505966481]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 0.35, -0.1)
 
-[node name="Mesh" type="MeshInstance3D" parent="ArmL"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.18)
-mesh = SubResource("mesh_arm")
-surface_material_override/0 = SubResource("mat_body")
+[node name="ArmL" parent="ShoulderL" unique_id=898324186 instance=ExtResource("2")]
 
-[node name="ArmR" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0.35, -0.35)
+[node name="ShoulderR" type="Node3D" parent="." unique_id=2104586646]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0.35, -0.1)
 
-[node name="Mesh" type="MeshInstance3D" parent="ArmR"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.18)
-mesh = SubResource("mesh_arm")
-surface_material_override/0 = SubResource("mat_body")
+[node name="ArmR" parent="ShoulderR" unique_id=1008996601 instance=ExtResource("2")]
 
-[node name="RopeL" type="MeshInstance3D" parent="."]
+[node name="HipL" type="Node3D" parent="." unique_id=877194997]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.16, -0.45, 0)
+
+[node name="LegL" parent="HipL" unique_id=1921994614 instance=ExtResource("3")]
+
+[node name="HipR" type="Node3D" parent="." unique_id=1949670856]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, -0.45, 0)
+
+[node name="LegR" parent="HipR" unique_id=1147586438 instance=ExtResource("3")]
+
+[node name="RopeL" type="MeshInstance3D" parent="." unique_id=1512555650]
 visible = false
 mesh = SubResource("mesh_rope")
 surface_material_override/0 = SubResource("mat_rope")
 
-[node name="RopeR" type="MeshInstance3D" parent="."]
+[node name="RopeR" type="MeshInstance3D" parent="." unique_id=493799515]
 visible = false
 mesh = SubResource("mesh_rope")
 surface_material_override/0 = SubResource("mat_rope")
 
-[node name="Gimbal" type="Node3D" parent="."]
+[node name="Gimbal" type="Node3D" parent="." unique_id=2137475087]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
 
-[node name="Camera3D" type="Camera3D" parent="Gimbal"]
+[node name="Camera3D" type="Camera3D" parent="Gimbal" unique_id=403623698]
 fov = 78.0
 
-[node name="AimRay" type="RayCast3D" parent="Gimbal/Camera3D"]
+[node name="AimRay" type="RayCast3D" parent="Gimbal/Camera3D" unique_id=1469351008]
 target_position = Vector3(0, 0, -80)
 collision_mask = 7

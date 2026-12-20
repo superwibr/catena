@@ -1,0 +1,32 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://player/leg.gd" id="1"]
+
+[sub_resource type="CylinderMesh" id="mesh_limb"]
+top_radius = 0.075
+bottom_radius = 0.075
+height = 1.0
+radial_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="mat_limb"]
+albedo_color = Color(0.18, 0.2, 0.24, 1)
+metallic = 0.6
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="mesh_foot"]
+size = Vector3(0.14, 0.08, 0.26)
+
+[node name="Leg" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Upper" type="MeshInstance3D" parent="."]
+mesh = SubResource("mesh_limb")
+surface_material_override/0 = SubResource("mat_limb")
+
+[node name="Lower" type="MeshInstance3D" parent="."]
+mesh = SubResource("mesh_limb")
+surface_material_override/0 = SubResource("mat_limb")
+
+[node name="Foot" type="MeshInstance3D" parent="."]
+mesh = SubResource("mesh_foot")
+surface_material_override/0 = SubResource("mat_limb")
