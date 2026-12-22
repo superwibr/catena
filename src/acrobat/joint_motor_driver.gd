@@ -3,7 +3,7 @@ extends Joint3D
 
 enum Mode { ACTIVE, DAMP_ONLY, RAGDOLL }
 
-@export var rig_controller: ActobatRigController
+@export var rig_controller: AcrobatRigController
 @export var mode: Mode = Mode.ACTIVE
 @export var kp: float = 16.0
 @export var max_speed: float = 14.0

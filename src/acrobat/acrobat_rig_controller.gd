@@ -1,4 +1,4 @@
-class_name ActobatRigController
+class_name AcrobatRigController
 extends Node3D
 
 @export var pelvis: RigidBody3D
@@ -11,11 +11,12 @@ extends Node3D
 @export var stride_length: float = 0.28
 @export var base_step_height: float = 0.14
 @export var slope_hike_gain: float = 0.9
-@export var crouch_ratio: float = 0.88
+@export var crouch_ratio: float = 0.75
 
 @export_group("Balance Assist")
 @export var upright_kp: float = 220.0
 @export var upright_kd: float = 28.0
+@export var upright_damp: float = 0.9
 
 var move_input: Vector3 = Vector3.ZERO # World-space XZ desired direction.
 var override_mode: JointMotorDriver.Mode = JointMotorDriver.Mode.ACTIVE
@@ -84,6 +85,28 @@ func _raycast_ground_y(origin: Vector3, max_dist: float, fallback_y: float) -> f
 	return hit["position"].y if not hit.is_empty() else fallback_y
 
 func _apply_upright_assist() -> void:
-	var up_err: Vector3 = pelvis.global_basis.y.cross(Vector3.UP)
-	var torque: Vector3 = up_err * upright_kp - Vector3(pelvis.angular_velocity.x, 0.0, pelvis.angular_velocity.z) * upright_kd
-	pelvis.apply_torque(torque)
+	var desired_up := Vector3.UP
+
+	# Rotate world-up toward the desired up, then apply camera yaw.
+	var tilt := Quaternion(Vector3.UP, desired_up)
+	var desired_basis := Basis(tilt)# * Basis(Vector3.UP, yaw)
+
+	var error: Quaternion = desired_basis.get_rotation_quaternion() * pelvis.transform.basis.get_rotation_quaternion().inverse()
+
+	if error.w < 0.0:
+		error = Quaternion(-error.x, -error.y, -error.z, -error.w)
+
+	var angle := 2.0 * acos(clampf(error.w, -1.0, 1.0))
+	var sine := sqrt(maxf(0.0, 1.0 - error.w * error.w))
+
+	var axis := Vector3.UP
+	if sine > 0.0001:
+		axis = Vector3(error.x, error.y, error.z) / sine
+
+	var inv_mass: float = 0.0 if (pelvis.freeze or is_zero_approx(pelvis.mass)) else 1.0 / pelvis.mass
+	var inertia: float = inv_mass ** -1.0 * 0.3
+	var derivative := 2.0 * sqrt(upright_kp * inertia) * upright_damp
+
+	var torque := axis * angle * upright_kp - pelvis.angular_velocity * derivative
+
+	pelvis.apply_torque(torque.limit_length(6000.0))

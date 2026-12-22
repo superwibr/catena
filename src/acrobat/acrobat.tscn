@@ -35,12 +35,6 @@ script = ExtResource("2_0w0o0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16500342, -0.807, 0.15)
 script = ExtResource("2_0w0o0")
 
-[node name="Tip_L" type="Marker3D" parent="TargetRig/Targets" unique_id=1810214845]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.7088201, -0.15)
-
-[node name="Tip_R" type="Marker3D" parent="TargetRig/Targets" unique_id=2124738533]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.7088201, 0.15)
-
 [node name="Foot_L" type="Marker3D" parent="TargetRig/Targets" unique_id=1565501377]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.7088201, -0.15)
 script = ExtResource("2_0w0o0")
@@ -51,21 +45,23 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.7088201, 0.15)
 script = ExtResource("2_0w0o0")
 debug_color = Color(0, 0.5654106, 1, 1)
 
-[node name="LegIK_L" type="Node3D" parent="TargetRig" unique_id=1471783541 node_paths=PackedStringArray("pelvis", "hip_joint", "knee_joint", "peg_tip_marker", "foot_target", "knee_pole")]
+[node name="LegIK_L" type="Node3D" parent="TargetRig" unique_id=1471783541 node_paths=PackedStringArray("pelvis", "thigh_body", "shin_body", "hip_joint", "knee_joint", "foot_target", "knee_pole")]
 script = ExtResource("2_naeli")
 pelvis = NodePath("../../PhysicsLimbs/Pelvis")
+thigh_body = NodePath("../../PhysicsLimbs/Thigh_L")
+shin_body = NodePath("../../PhysicsLimbs/Shin_L")
 hip_joint = NodePath("../../Joints/Hip_L")
 knee_joint = NodePath("../../Joints/Knee_L")
-peg_tip_marker = NodePath("../Targets/Tip_L")
 foot_target = NodePath("../Targets/Foot_L")
 knee_pole = NodePath("../Targets/Knee_L")
 
-[node name="LegIK_R" type="Node3D" parent="TargetRig" unique_id=186725702 node_paths=PackedStringArray("pelvis", "hip_joint", "knee_joint", "peg_tip_marker", "foot_target", "knee_pole")]
+[node name="LegIK_R" type="Node3D" parent="TargetRig" unique_id=186725702 node_paths=PackedStringArray("pelvis", "thigh_body", "shin_body", "hip_joint", "knee_joint", "foot_target", "knee_pole")]
 script = ExtResource("2_naeli")
 pelvis = NodePath("../../PhysicsLimbs/Pelvis")
+thigh_body = NodePath("../../PhysicsLimbs/Thigh_R")
+shin_body = NodePath("../../PhysicsLimbs/Shin_R")
 hip_joint = NodePath("../../Joints/Hip_R")
 knee_joint = NodePath("../../Joints/Knee_R")
-peg_tip_marker = NodePath("../Targets/Tip_R")
 foot_target = NodePath("../Targets/Foot_R")
 knee_pole = NodePath("../Targets/Knee_R")
 
@@ -113,36 +109,42 @@ shape = SubResource("CapsuleShape3D_xmn3a")
 
 [node name="Joints" type="Node3D" parent="." unique_id=1576864085]
 
-[node name="Hip_L" type="Generic6DOFJoint3D" parent="Joints" unique_id=279318739 node_paths=PackedStringArray("rig_controller")]
+[node name="Hip_L" type="Generic6DOFJoint3D" parent="Joints" unique_id=279318739]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.15)
 node_a = NodePath("../../PhysicsLimbs/Pelvis")
 node_b = NodePath("../../PhysicsLimbs/Thigh_L")
+angular_limit_z/enabled = false
+angular_motor_x/enabled = true
+angular_motor_y/enabled = true
+angular_motor_z/enabled = true
 script = ExtResource("3_0w0o0")
-rig_controller = NodePath("../../TargetRig")
 
-[node name="Hip_R" type="Generic6DOFJoint3D" parent="Joints" unique_id=551326418 node_paths=PackedStringArray("rig_controller")]
+[node name="Hip_R" type="Generic6DOFJoint3D" parent="Joints" unique_id=551326418]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.15)
 node_a = NodePath("../../PhysicsLimbs/Pelvis")
 node_b = NodePath("../../PhysicsLimbs/Thigh_R")
+angular_limit_z/enabled = false
+angular_motor_x/enabled = true
+angular_motor_y/enabled = true
+angular_motor_z/enabled = true
 script = ExtResource("3_0w0o0")
-rig_controller = NodePath("../../TargetRig")
 
-[node name="Knee_L" type="HingeJoint3D" parent="Joints" unique_id=975296684 node_paths=PackedStringArray("rig_controller")]
+[node name="Knee_L" type="HingeJoint3D" parent="Joints" unique_id=975296684]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.8, -0.15)
 node_a = NodePath("../../PhysicsLimbs/Thigh_L")
 node_b = NodePath("../../PhysicsLimbs/Shin_L")
 angular_limit/enable = true
 angular_limit/upper = 2.3561945
 angular_limit/lower = 0.0
+motor/enable = true
 script = ExtResource("3_0w0o0")
-rig_controller = NodePath("../../TargetRig")
 
-[node name="Knee_R" type="HingeJoint3D" parent="Joints" unique_id=2139227863 node_paths=PackedStringArray("rig_controller")]
+[node name="Knee_R" type="HingeJoint3D" parent="Joints" unique_id=2139227863]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.8, 0.15)
 node_a = NodePath("../../PhysicsLimbs/Thigh_R")
 node_b = NodePath("../../PhysicsLimbs/Shin_R")
 angular_limit/enable = true
 angular_limit/upper = 2.3561945
 angular_limit/lower = 0.0
+motor/enable = true
 script = ExtResource("3_0w0o0")
-rig_controller = NodePath("../../TargetRig")

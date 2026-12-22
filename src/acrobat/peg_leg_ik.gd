@@ -2,29 +2,42 @@ class_name PegLegIK
 extends Node3D
 
 @export var pelvis: RigidBody3D
+@export var thigh_body: RigidBody3D
+@export var shin_body: RigidBody3D
 @export var hip_joint: JointMotorDriver
 @export var knee_joint: JointMotorDriver
-@export var peg_tip_marker: Marker3D
 @export var foot_target: Marker3D
 @export var knee_pole: Marker3D
 
-var thigh_length: float = 0.0
-var shin_length: float = 0.0
+# Anchors in body-local frames. Captured once at rest.
+var _hip_on_thigh: Vector3
+var _knee_on_thigh: Vector3
+var _knee_on_shin: Vector3
+var _tip_on_shin: Vector3
+var thigh_length: float
+var shin_length: float
 var rest_hip_offset_local: Vector3 = Vector3.ZERO
 
 func _ready() -> void:
-	recompute_dimensions()
+	# The joint node's initial world transform is the anchor pose.
+	_hip_on_thigh  = thigh_body.to_local(hip_joint.global_position)
+	_knee_on_thigh = thigh_body.to_local(knee_joint.global_position)
+	_knee_on_shin  = shin_body.to_local(knee_joint.global_position)
+	_tip_on_shin   = shin_body.to_local(foot_target.global_position)
+	thigh_length = _hip_on_thigh.distance_to(_knee_on_thigh)
+	shin_length  = _knee_on_shin.distance_to(_tip_on_shin)
 
-func recompute_dimensions() -> void:
-	thigh_length = hip_joint.global_position.distance_to(knee_joint.global_position)
-	shin_length = knee_joint.global_position.distance_to(peg_tip_marker.global_position)
 	rest_hip_offset_local = pelvis.to_local(hip_joint.global_position)
+
+func hip_world()  -> Vector3: return thigh_body.to_global(_hip_on_thigh)
+func knee_world() -> Vector3: return shin_body.to_global(_knee_on_shin)
+func tip_world()  -> Vector3: return shin_body.to_global(_tip_on_shin)
 
 func total_reach() -> float:
 	return thigh_length + shin_length
 
 func solve_to_target() -> void:
-	var hip_pos: Vector3 = hip_joint.global_position
+	var hip_pos: Vector3 = hip_world()
 	var to_target: Vector3 = foot_target.global_position - hip_pos
 	var raw_dist: float = to_target.length()
 	if raw_dist < 0.0001:
@@ -36,16 +49,16 @@ func solve_to_target() -> void:
 	var dir: Vector3 = to_target / raw_dist
 
 	var to_pole: Vector3 = knee_pole.global_position - hip_pos
-	var bend_normal: Vector3 = (to_pole - dir * to_pole.dot(dir)).normalized()
-	if bend_normal.length_squared() < 0.0001:
+	var bend_normal: Vector3 = (to_pole - dir * to_pole.dot(dir))
+	if bend_normal.length_squared() < 1e-6:
 		bend_normal = -pelvis.global_basis.z
+	bend_normal = bend_normal.normalized()
 
-	# Local +Z aligns with hinge axis (right), -Y runs down the limb.
 	var hinge_z: Vector3 = bend_normal.cross(dir).normalized()
 
 	var cos_hip: float = clampf(
 		(thigh_length * thigh_length + dist * dist - shin_length * shin_length)
-		/ (2.0 * thigh_length * dist),
+			/ (2.0 * thigh_length * dist),
 		-1.0,
 		1.0
 	)
