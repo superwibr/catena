@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://dci15b7qohnxg"]
+
+[ext_resource type="PackedScene" uid="uid://clg0rtif20bts" path="res://acrobat/acrobat.tscn" id="2_o62hg"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_o62hg"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_stilj"]
+sky_material = SubResource("ProceduralSkyMaterial_o62hg")
+
+[sub_resource type="Environment" id="Environment_h2v44"]
+background_mode = 2
+sky = SubResource("Sky_stilj")
+glow_enabled = true
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_iu6y2"]
+size = Vector3(10, 1, 10)
+
+[node name="Node3D" type="Node3D" unique_id=1349729359]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=14617227]
+environment = SubResource("Environment_h2v44")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1468869304]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+shadow_enabled = true
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=1264734912]
+collision_layer = 3
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1203851918]
+shape = SubResource("BoxShape3D_iu6y2")
+
+[node name="CSGBox3D" type="CSGBox3D" parent="StaticBody3D/CollisionShape3D" unique_id=2027439658]
+transform = Transform3D(10, 0, 0, 0, 1, 0, 0, 0, 10, 0, 0, 0)
+
+[node name="Acrobat" parent="." unique_id=407861835 instance=ExtResource("2_o62hg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2896252, 2.805299, -1.3503256)
