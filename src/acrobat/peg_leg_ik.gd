@@ -49,12 +49,12 @@ func solve_to_target() -> void:
 	var dir: Vector3 = to_target / raw_dist
 
 	var to_pole: Vector3 = knee_pole.global_position - hip_pos
-	var bend_normal: Vector3 = (to_pole - dir * to_pole.dot(dir))
+	var bend_normal: Vector3 = to_pole - dir * to_pole.dot(dir)
 	if bend_normal.length_squared() < 1e-6:
-		bend_normal = -pelvis.global_basis.z
+		bend_normal = pelvis.global_basis.x
 	bend_normal = bend_normal.normalized()
 
-	var hinge_z: Vector3 = bend_normal.cross(dir).normalized()
+	var hinge_z: Vector3 = dir.cross(bend_normal).normalized()
 
 	var cos_hip: float = clampf(
 		(thigh_length * thigh_length + dist * dist - shin_length * shin_length)
