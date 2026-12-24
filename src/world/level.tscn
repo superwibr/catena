@@ -1,9 +1,9 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene format=3 uid="uid://ce4nc1xkniipo"]
 
-[ext_resource type="Script" path="res://world/level.gd" id="1"]
+[ext_resource type="Script" uid="uid://bhnnbbihrn3m7" path="res://world/level.gd" id="1"]
 [ext_resource type="PackedScene" path="res://world/piton.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://world/cable.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://player/player.tscn" id="4"]
+[ext_resource type="PackedScene" uid="uid://cdvwjlngsu8ou" path="res://player/player.tscn" id="4"]
 
 [sub_resource type="BoxShape3D" id="shape_wall"]
 size = Vector3(1, 22, 12)
@@ -25,105 +25,98 @@ size = Vector3(2.4, 0.35, 2.4)
 albedo_color = Color(0.35, 0.2, 0.14, 1)
 roughness = 0.8
 
-[node name="Level" type="Node3D"]
+[node name="Level" type="Node3D" unique_id=990543921]
 script = ExtResource("1")
 
-[node name="WallL" type="StaticBody3D" parent="."]
+[node name="WallL" type="StaticBody3D" parent="." unique_id=680607256]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 10, 0)
-collision_layer = 1
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="WallL"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WallL" unique_id=1033240232]
 shape = SubResource("shape_wall")
 
-[node name="Mesh" type="MeshInstance3D" parent="WallL"]
+[node name="Mesh" type="MeshInstance3D" parent="WallL" unique_id=1688199852]
 mesh = SubResource("mesh_wall")
 surface_material_override/0 = SubResource("mat_wall")
 
-[node name="WallR" type="StaticBody3D" parent="."]
+[node name="WallR" type="StaticBody3D" parent="." unique_id=237682151]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 10, 0)
-collision_layer = 1
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="WallR"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WallR" unique_id=1434532881]
 shape = SubResource("shape_wall")
 
-[node name="Mesh" type="MeshInstance3D" parent="WallR"]
+[node name="Mesh" type="MeshInstance3D" parent="WallR" unique_id=1482808513]
 mesh = SubResource("mesh_wall")
 surface_material_override/0 = SubResource("mat_wall")
 
-[node name="Ledge" type="StaticBody3D" parent="."]
+[node name="Ledge" type="StaticBody3D" parent="." unique_id=1753992759]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 3.2, 0)
-collision_layer = 1
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Ledge"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ledge" unique_id=833220669]
 shape = SubResource("shape_ledges")
 
-[node name="Mesh" type="MeshInstance3D" parent="Ledge"]
+[node name="Mesh" type="MeshInstance3D" parent="Ledge" unique_id=2090831847]
 mesh = SubResource("mesh_ledges")
 surface_material_override/0 = SubResource("mat_ledges")
 
-[node name="Pitons" type="Node3D" parent="."]
+[node name="Pitons" type="Node3D" parent="." unique_id=248397324]
 
-[node name="PitonL1" parent="Pitons" instance=ExtResource("2")]
+[node name="PitonL1" parent="Pitons" unique_id=1071846381 instance=ExtResource("2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.85, 4, -3)
-normal = Vector3(1, 0, 0)
 
-[node name="PitonL2" parent="Pitons" instance=ExtResource("2")]
+[node name="PitonL2" parent="Pitons" unique_id=187636225 instance=ExtResource("2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.85, 7, 1.5)
-normal = Vector3(1, 0, 0)
 
-[node name="PitonL3" parent="Pitons" instance=ExtResource("2")]
+[node name="PitonL3" parent="Pitons" unique_id=273516143 instance=ExtResource("2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.85, 10.5, -1)
-normal = Vector3(1, 0, 0)
 
-[node name="PitonL4" parent="Pitons" instance=ExtResource("2")]
+[node name="PitonL4" parent="Pitons" unique_id=879303018 instance=ExtResource("2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.85, 14, 2.5)
-normal = Vector3(1, 0, 0)
 
-[node name="PitonR1" parent="Pitons" instance=ExtResource("2")]
+[node name="PitonR1" parent="Pitons" unique_id=476660017 instance=ExtResource("2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.85, 5.5, 2)
 normal = Vector3(-1, 0, 0)
 
-[node name="PitonR2" parent="Pitons" instance=ExtResource("2")]
+[node name="PitonR2" parent="Pitons" unique_id=1752624731 instance=ExtResource("2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.85, 8.5, -2.5)
 normal = Vector3(-1, 0, 0)
 
-[node name="PitonR3" parent="Pitons" instance=ExtResource("2")]
+[node name="PitonR3" parent="Pitons" unique_id=2042800828 instance=ExtResource("2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.85, 12, 0.5)
 normal = Vector3(-1, 0, 0)
 
-[node name="PitonR4" parent="Pitons" instance=ExtResource("2")]
+[node name="PitonR4" parent="Pitons" unique_id=1278119064 instance=ExtResource("2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.85, 16, -1.5)
 normal = Vector3(-1, 0, 0)
 
-[node name="Cables" type="Node3D" parent="."]
+[node name="Cables" type="Node3D" parent="." unique_id=584703712]
 
-[node name="Cable1" parent="Cables" instance=ExtResource("3")]
+[node name="Cable1" parent="Cables" unique_id=1380661483 instance=ExtResource("3")]
 anchor_a = Vector3(-7, 5, 0)
 anchor_b = Vector3(7, 6, 0)
 
-[node name="Cable2" parent="Cables" instance=ExtResource("3")]
+[node name="Cable2" parent="Cables" unique_id=358510190 instance=ExtResource("3")]
 anchor_a = Vector3(-7, 8.5, -2.5)
 anchor_b = Vector3(7, 9.5, 2.5)
 
-[node name="Cable3" parent="Cables" instance=ExtResource("3")]
+[node name="Cable3" parent="Cables" unique_id=1959082362 instance=ExtResource("3")]
 anchor_a = Vector3(-7, 13.5, 3)
 anchor_b = Vector3(7, 12, -3)
 
-[node name="Cable4" parent="Cables" instance=ExtResource("3")]
+[node name="Cable4" parent="Cables" unique_id=1906666324 instance=ExtResource("3")]
 anchor_a = Vector3(-7, 18, -3)
 anchor_b = Vector3(7, 10.5, 3)
 
-[node name="KeyLight" type="DirectionalLight3D" parent="."]
+[node name="KeyLight" type="DirectionalLight3D" parent="." unique_id=426904840]
 light_color = Color(1, 0.82, 0.65, 1)
 light_energy = 1.3
 shadow_enabled = true
 
-[node name="RimLight" type="DirectionalLight3D" parent="."]
+[node name="RimLight" type="DirectionalLight3D" parent="." unique_id=1353219848]
 light_color = Color(0.3, 0.8, 1, 1)
 light_energy = 0.4
 
-[node name="Spawn" type="Marker3D" parent="."]
+[node name="Spawn" type="Marker3D" parent="." unique_id=566668606]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 4.6, 0)
 
-[node name="Player" parent="." instance=ExtResource("4")]
+[node name="Player" parent="." unique_id=212473008 instance=ExtResource("4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 4.6, 0)
