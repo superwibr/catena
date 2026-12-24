@@ -14,6 +14,8 @@ background_mode = 2
 sky = SubResource("Sky_stilj")
 glow_enabled = true
 
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_naeli"]
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_iu6y2"]
 size = Vector3(10, 1, 10)
 
@@ -28,6 +30,7 @@ shadow_enabled = true
 
 [node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=1264734912]
 collision_layer = 3
+physics_material_override = SubResource("PhysicsMaterial_naeli")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1203851918]
 shape = SubResource("BoxShape3D_iu6y2")
