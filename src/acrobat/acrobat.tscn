@@ -72,7 +72,6 @@ knee_pole = NodePath("../Targets/Knee_R")
 
 [node name="Pelvis" type="RigidBody3D" parent="PhysicsLimbs" unique_id=68407116]
 disable_mode = 2
-axis_lock_angular_z = true
 mass = 9.0
 can_sleep = false
 

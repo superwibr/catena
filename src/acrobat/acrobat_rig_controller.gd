@@ -14,7 +14,7 @@ extends Node3D
 @export var crouch_ratio: float = 0.88
 
 @export_group("Balance Assist")
-@export var upright_kp: float = 220.0
+@export var upright_kp: float = 40.0
 @export var upright_kd: float = 28.0
 @export var upright_damp: float = 0.9
 
@@ -59,36 +59,52 @@ func _physics_process(delta: float) -> void:
 	_update_leg(right_leg, fposmod(_phase + PI, TAU), horiz_speed)
 
 func _update_leg(leg: PegLegIK, phase: float, speed_factor: float) -> void:
-	var rest_hip_world: Vector3 = pelvis.to_global(leg.rest_hip_offset_local)
 	var nominal_height: float = leg.total_reach() * crouch_ratio
-	var seeking_height: float = leg.total_reach() * (crouch_ratio * 2 - base_step_height)
-
-	# Swing is active for phase in [0, PI]; stance in [PI, TAU].
-	var in_swing: bool = phase < PI
+	var in_swing: bool = speed_factor > 0.05 and phase < PI
 	var swing_t: float = phase / PI if in_swing else 0.0
 	var stride_offset: float = (
 		lerpf(-0.5, 0.5, swing_t) if in_swing
 		else lerpf(0.5, -0.5, (phase - PI) / PI)
 	) * stride_length * speed_factor
 
-	var fwd: Vector3 = move_input.normalized() if speed_factor > 0.05 else pelvis.global_basis.x
-	fwd.y = 0.0
-	fwd = fwd.normalized() if fwd.length_squared() > 1e-6 else Vector3.RIGHT # Acrobat's forwards is +X
-
+	var yb: Basis = _yaw_basis()
 	var com: Vector3 = _compute_world_com()
-	var com_shift: Vector3 = fwd * (com - rest_hip_world).dot(fwd)
-	var probe_origin: Vector3 = rest_hip_world + com_shift + fwd * stride_offset + Vector3.UP * 0.35
-	var hit_y: float = _raycast_ground_y(probe_origin, seeking_height, rest_hip_world.y - nominal_height)
+	var side_sign: float = -1.0 if leg == left_leg else 1.0
+	var ideal_xz := Vector3(com.x, 0.0, com.z) + yb.z * (0.15 * side_sign) + yb.x * stride_offset
 
-	# Uphill rise relative to nominal stance height drives knee hiking.
-	var slope_rise: float = maxf(0.0, hit_y - (rest_hip_world.y - nominal_height))
+	var ray_top_y: float = leg.hip_world().y + 0.35
+	var max_ray_dist: float = leg.total_reach() + 0.45
+	var hit: Dictionary = _raycast_ground(Vector3(ideal_xz.x, ray_top_y, ideal_xz.z), max_ray_dist)
+
+	if hit.is_empty():
+		# Airborne: forget old stance anchor and hang leg naturally under this hip.
+		_stance_world_pos.erase(leg)
+		leg.foot_target.global_position = leg.hip_world() + Vector3.DOWN * nominal_height
+		leg.knee_pole.global_position = leg.hip_world() + yb.x * 0.45 + Vector3.DOWN * 0.1
+		leg.solve_to_target()
+		return
+
+	var ground_y: float = hit["position"].y
+	if not _stance_world_pos.has(leg):
+		_stance_world_pos[leg] = Vector3(ideal_xz.x, ground_y, ideal_xz.z)
+
+	var drift: float = Vector2(
+		ideal_xz.x - _stance_world_pos[leg].x,
+		ideal_xz.z - _stance_world_pos[leg].z
+	).length()
+
+	if in_swing or drift > 0.18:
+		_stance_world_pos[leg] = Vector3(ideal_xz.x, ground_y, ideal_xz.z)
+
+	var planted: Vector3 = _stance_world_pos[leg]
+	var raw_rise: float = planted.y - (leg.hip_world().y - nominal_height)
+	var slope_rise: float = clampf(raw_rise, 0.0, 0.35) if in_swing else 0.0
 	var lift: float = sin(swing_t * PI) * (base_step_height + slope_rise * slope_hike_gain) if in_swing else 0.0
 
-	leg.foot_target.global_position = Vector3(probe_origin.x, hit_y + lift, probe_origin.z)
+	leg.foot_target.global_position = planted + Vector3.UP * lift
 
-	# Raise and push the pole forward on uphill swings so the knee hikes cleanly.
 	var pole_hike: float = slope_rise * 1.1 + lift * 0.65
-	leg.knee_pole.global_position = rest_hip_world + fwd * (0.45 + pole_hike * 0.4) + Vector3.UP * (-0.1 + pole_hike)
+	leg.knee_pole.global_position = leg.hip_world() + yb.x * (0.45 + pole_hike * 0.4) + Vector3.UP * (-0.1 + pole_hike)
 
 	leg.solve_to_target()
 
@@ -112,11 +128,21 @@ func _compute_world_com() -> Vector3:
 	return weighted / total_mass if total_mass > 0.0 else pelvis.global_position
 
 
-func _raycast_ground_y(origin: Vector3, max_dist: float, fallback_y: float) -> float:
-	var query := PhysicsRayQueryParameters3D.create(origin, origin + Vector3.DOWN * max_dist, ground_mask)
-	query.exclude = [pelvis.get_rid()]
-	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
-	return hit["position"].y if not hit.is_empty() else fallback_y
+func _raycast_ground(origin: Vector3, max_dist: float) -> Dictionary:
+	var query := PhysicsRayQueryParameters3D.create(
+		origin,
+		origin + Vector3.DOWN * max_dist,
+		ground_mask
+	)
+	query.exclude = [
+		pelvis.get_rid(),
+		left_leg.thigh_body.get_rid(),
+		left_leg.shin_body.get_rid(),
+		right_leg.thigh_body.get_rid(),
+		right_leg.shin_body.get_rid(),
+	]
+	return get_world_3d().direct_space_state.intersect_ray(query)
+
 
 func _apply_upright_assist() -> void:
 	var q_tilt := Quaternion(pelvis.global_basis.y, Vector3.UP)
@@ -132,4 +158,8 @@ func _apply_upright_assist() -> void:
 	var torque: Vector3 = tilt_err * upright_kp - pitch_roll_vel * upright_kd
 	var yaw_speed: float = pelvis.angular_velocity.dot(Vector3.UP)
 	var yaw_damp_torque: Vector3 = -Vector3.UP * yaw_speed * (upright_kd * 1.5)
+	var fwd_axis: Vector3 = pelvis.global_basis.x.normalized()
+	var roll_err: float = tilt_err.dot(fwd_axis)
+	var roll_vel: float = pitch_roll_vel.dot(fwd_axis)
+	torque += fwd_axis * (roll_err * upright_kp * 1.5 - roll_vel * upright_kd)
 	pelvis.apply_torque((torque + yaw_damp_torque).limit_length(250.0))
