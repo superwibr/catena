@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://da6ist81gwyex" path="res://debug/debug_visible_marker.gd" id="2_0w0o0"]
 [ext_resource type="Script" uid="uid://7wi4cw7bd27g" path="res://acrobat/peg_leg_ik.gd" id="2_naeli"]
 [ext_resource type="Script" uid="uid://dbct2h37w8431" path="res://acrobat/joint_motor_driver.gd" id="3_0w0o0"]
+[ext_resource type="Script" uid="uid://dmc755p3vw8fv" path="res://acrobat/simbicon_controller.gd" id="5_0w0o0"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_0kuff"]
 radius = 0.1
@@ -22,11 +23,12 @@ height = 1.0
 
 [node name="Acrobat" type="Node3D" unique_id=407861835]
 
-[node name="TargetRig" type="Node3D" parent="." unique_id=1941513264 node_paths=PackedStringArray("pelvis", "left_leg", "right_leg")]
+[node name="TargetRig" type="Node3D" parent="." unique_id=1941513264 node_paths=PackedStringArray("pelvis", "left_leg", "right_leg", "simbicon")]
 script = ExtResource("1_j7n2f")
 pelvis = NodePath("../PhysicsLimbs/Pelvis")
 left_leg = NodePath("LegIK_L")
 right_leg = NodePath("LegIK_R")
+simbicon = NodePath("../Simbicon")
 
 [node name="Targets" type="Node3D" parent="TargetRig" unique_id=1855122742]
 
@@ -72,7 +74,7 @@ knee_pole = NodePath("../Targets/Knee_R")
 
 [node name="Pelvis" type="RigidBody3D" parent="PhysicsLimbs" unique_id=68407116]
 disable_mode = 2
-mass = 9.0
+mass = 12.0
 can_sleep = false
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="PhysicsLimbs/Pelvis" unique_id=198491754]
@@ -160,3 +162,6 @@ angular_limit/upper = 2.3561945
 angular_limit/lower = 0.0
 motor/enable = true
 script = ExtResource("3_0w0o0")
+
+[node name="Simbicon" type="Node3D" parent="." unique_id=1222046795]
+script = ExtResource("5_0w0o0")
