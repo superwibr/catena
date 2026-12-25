@@ -74,7 +74,9 @@ knee_pole = NodePath("../Targets/Knee_R")
 
 [node name="Pelvis" type="RigidBody3D" parent="PhysicsLimbs" unique_id=68407116]
 disable_mode = 2
-mass = 12.0
+collision_layer = 4
+collision_mask = 3
+mass = 9.0
 can_sleep = false
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="PhysicsLimbs/Pelvis" unique_id=198491754]
@@ -88,6 +90,8 @@ size = Vector3(0.27844238, 1, 0.36865234)
 [node name="Thigh_L" type="RigidBody3D" parent="PhysicsLimbs" unique_id=569476901]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.405, -0.15)
 disable_mode = 2
+collision_layer = 4
+collision_mask = 3
 mass = 3.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="PhysicsLimbs/Thigh_L" unique_id=444394515]
@@ -96,6 +100,8 @@ shape = SubResource("CapsuleShape3D_7rls3")
 [node name="Shin_L" type="RigidBody3D" parent="PhysicsLimbs" unique_id=803596975]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.23, -0.15)
 disable_mode = 2
+collision_layer = 4
+collision_mask = 3
 physics_material_override = SubResource("PhysicsMaterial_0w0o0")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="PhysicsLimbs/Shin_L" unique_id=1744196228]
@@ -104,6 +110,8 @@ shape = SubResource("CapsuleShape3D_xmn3a")
 [node name="Thigh_R" type="RigidBody3D" parent="PhysicsLimbs" unique_id=684258777]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.405, 0.15)
 disable_mode = 2
+collision_layer = 4
+collision_mask = 3
 mass = 3.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="PhysicsLimbs/Thigh_R" unique_id=654936857]
@@ -112,6 +120,8 @@ shape = SubResource("CapsuleShape3D_7rls3")
 [node name="Shin_R" type="RigidBody3D" parent="PhysicsLimbs" unique_id=1608229334]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.23, 0.15)
 disable_mode = 2
+collision_layer = 4
+collision_mask = 3
 physics_material_override = SubResource("PhysicsMaterial_0w0o0")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="PhysicsLimbs/Shin_R" unique_id=1097767644]

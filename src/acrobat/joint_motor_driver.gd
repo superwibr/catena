@@ -14,6 +14,8 @@ var body_a: RigidBody3D
 var body_b: RigidBody3D
 var desired_rel_basis: Basis = Basis.IDENTITY
 var _is_hinge: bool = false
+var _active_kp: float = 16.0
+var _active_force_limit: float = 650.0
 
 func _ready() -> void:
 	body_a = get_node_or_null(node_a) as RigidBody3D
@@ -21,6 +23,9 @@ func _ready() -> void:
 
 	var node: Joint3D = self
 	_is_hinge = node is HingeJoint3D
+
+	_active_kp = kp
+	_active_force_limit = force_limit
 
 	if body_a:
 		body_a.can_sleep = false
@@ -35,6 +40,19 @@ func set_mode(new_mode: Mode) -> void:
 	mode = new_mode
 	_apply_mode_settings()
 
+func set_motor_profile(new_kp: float, new_force_limit: float) -> void:
+	_active_kp = new_kp
+	if is_equal_approx(_active_force_limit, new_force_limit):
+		return
+	_active_force_limit = new_force_limit
+	if mode == Mode.RAGDOLL:
+		return
+	if _is_hinge:
+		set("motor/max_impulse", _active_force_limit)
+	else:
+		for axis in ["x", "y", "z"]:
+			set("angular_motor_%s/force_limit" % axis, _active_force_limit)
+
 func set_desired_world_basis(desired_b_world: Basis) -> void:
 	if body_a == null:
 		return
@@ -44,11 +62,11 @@ func _apply_mode_settings() -> void:
 	var motor_on: bool = mode != Mode.RAGDOLL
 	if _is_hinge:
 		set("motor/enable", motor_on)
-		set("motor/max_impulse", force_limit)
+		set("motor/max_impulse", _active_force_limit)
 	else:
 		for axis in ["x", "y", "z"]:
 			set("angular_motor_%s/enabled" % axis, motor_on)
-			set("angular_motor_%s/force_limit" % axis, force_limit)
+			set("angular_motor_%s/force_limit" % axis, _active_force_limit)
 
 func _physics_process(_delta: float) -> void:
 	if body_a == null or body_b == null or mode == Mode.RAGDOLL:
@@ -68,7 +86,7 @@ func _physics_process(_delta: float) -> void:
 
 	var angle: float = q_err.get_angle()
 	var err_vec: Vector3 = Vector3.ZERO if angle < 0.0001 else q_err.get_axis() * angle
-	_write_motor_velocity(err_vec * kp)
+	_write_motor_velocity(err_vec * _active_kp)
 
 func _write_motor_velocity(raw_vel: Vector3) -> void:
 	if _is_hinge:
