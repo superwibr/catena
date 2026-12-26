@@ -2,144 +2,129 @@ class_name AcrobatRigController
 extends Node3D
 
 @export var pelvis: RigidBody3D
-@export var left_leg: PegLegIK
-@export var right_leg: PegLegIK
-@export var simbicon: SimbiconController
+@export var left_leg: SpringLegActuator
+@export var right_leg: SpringLegActuator
 @export var ground_mask: int = 0b10
 
-@export_group("Torso PD")
-@export var torso_kp: float = 120.0
-@export var torso_kd: float = 24.0
-@export var max_torso_torque: float = 400.0
+@export_group("Stance & Step Trigger")
+@export var leg_ratio: float = 0.92
+@export var stance_half_width: float = 0.15
+@export var step_radius: float = 0.24
+@export var capture_lead: float = 0.16
+@export var arc_duration: float = 0.24
+@export var arc_lift: float = 0.13
+@export var contact_tolerance: float = 0.14
 
-@export_group("Knee poles")
-@export var stance_pole_forward: float = 0.35
-@export var swing_pole_forward: float = 0.55
-@export var pole_drop: float = 0.10
+@export_group("Pelvis Balance Springs")
+@export var pelvis_height_kp: float = 280.0
+@export var pelvis_height_kd: float = 42.0
+@export var torso_kp: float = 110.0
+@export var torso_kd: float = 22.0
+@export var max_torso_torque: float = 340.0
 
-## World-space XZ desired movement direction. Set by input.
 var move_input: Vector3 = Vector3.ZERO
+## Set true on tightropes or climbing holds so external logic owns foot forces/anchors.
+var external_foot_control: bool = false
 
-var override_mode: JointMotorDriver.Mode = JointMotorDriver.Mode.ACTIVE
-
-var _all_joints: Array[JointMotorDriver] = []
-var _previous_com: Vector3 = Vector3.ZERO
-var _has_previous_com: bool = false
-var _simbicon_initialized: bool = false
+var _anchors: Dictionary = {} # SpringLegActuator -> Vector3
+var _arc_timer: Dictionary = {} # SpringLegActuator -> float (0..1, 1 = planted)
 
 func _ready() -> void:
 	pelvis.can_sleep = false
 	for leg in [left_leg, right_leg]:
-		_all_joints.append(leg.hip_joint)
-		_all_joints.append(leg.knee_joint)
-
-func set_rig_mode(new_mode: JointMotorDriver.Mode) -> void:
-	override_mode = new_mode
-	for joint in _all_joints:
-		joint.set_mode(new_mode)
+		_anchors[leg] = leg.tip_world()
+		_arc_timer[leg] = 1.0
 
 func _physics_process(delta: float) -> void:
-	if override_mode == JointMotorDriver.Mode.RAGDOLL:
-		return
-	if simbicon == null:
-		return
-
 	var forward: Vector3 = _forward_xz()
-	var right: Vector3 = forward.cross(Vector3.UP).normalized()
+	var right: Vector3 = forward.cross(Vector3.UP).normalized() # +X forward, +Y up -> +Z right
 
-	var com: Vector3 = _compute_com()
-	var com_velocity: Vector3 = Vector3.ZERO
-	if _has_previous_com and delta > 0.0001:
-		com_velocity = (com - _previous_com) / delta
-	_previous_com = com
-	_has_previous_com = true
+	var com_data: Dictionary = _compute_com_state()
+	var com: Vector3 = com_data.pos
+	var com_vel: Vector3 = com_data.vel
+	var total_mass: float = com_data.mass
 
 	var ground_y: float = _ground_y_below(com)
+	var legs: Array[SpringLegActuator] = [left_leg, right_leg]
+	var grounded_count: int = 0
 
-	simbicon.desired_velocity = Vector3(move_input.x, 0.0, move_input.z)
+	for i in legs.size():
+		var leg: SpringLegActuator = legs[i]
+		var other: SpringLegActuator = legs[1 - i]
 
-	if not _simbicon_initialized:
-		simbicon.reset(left_leg.tip_world(), right_leg.tip_world(), ground_y)
-		_simbicon_initialized = true
+		leg.guide_active = not external_foot_control
+		leg.desired_length = leg.total_reach * leg_ratio
 
-	var command: Dictionary = simbicon.update(
-		delta,
-		com,
-		com_velocity,
-		forward,
-		right,
-		ground_y,
-		left_leg.tip_world(),
-		right_leg.tip_world()
-	)
+		if not external_foot_control:
+			_update_ground_anchor(delta, leg, other, com, com_vel, forward, right, ground_y)
 
-	var swing_leg: PegLegIK = right_leg if command.swing_is_right else left_leg
-	var stance_leg: PegLegIK = left_leg if command.swing_is_right else right_leg
+		var grounded: bool = leg.tip_world().y <= ground_y + contact_tolerance and _arc_timer[leg] >= 0.65
+		leg.support_active = grounded
+		if grounded:
+			grounded_count += 1
 
-	# SIMBICON's stance foot is locked. Do not recompute it every frame.
-	stance_leg.foot_target.global_position = command.stance_foot
+	var share_mass: float = total_mass / float(maxi(grounded_count, 1))
+	for leg in legs:
+		leg.apply_forces(forward, share_mass)
 
-	# Swing foot follows the FSM trajectory and COM feedback.
-	swing_leg.foot_target.global_position = command.swing_target
+	if grounded_count > 0 and not external_foot_control:
+		var target_h: float = maxf(left_leg.total_reach, right_leg.total_reach) * leg_ratio
+		var fy: float = (target_h - (pelvis.global_position.y - ground_y)) * pelvis_height_kp - pelvis.linear_velocity.y * pelvis_height_kd
+		pelvis.apply_central_force(Vector3(0.0, fy, 0.0).limit_length(total_mass * 24.0))
 
-	# Knee poles. The pole is what breaks the IK plane; it is not a physical
-	# object. Keep the stance pole ahead of the knee and the swing pole
-	# slightly higher as the leg lifts.
-	_place_pole(stance_leg, forward, stance_pole_forward, pole_drop)
-	_place_pole(
-		swing_leg,
-		forward,
-		lerpf(stance_pole_forward, swing_pole_forward, command.swing_t),
-		pole_drop - 0.08 * command.swing_t
-	)
+	_apply_tilt_spring(forward, right)
 
-	# Retarget virtual skeleton targets to physical limb bases.
-	left_leg.solve_to_target()
-	right_leg.solve_to_target()
+func _update_ground_anchor(
+	delta: float,
+	leg: SpringLegActuator,
+	other: SpringLegActuator,
+	com: Vector3,
+	com_vel: Vector3,
+	forward: Vector3,
+	right: Vector3,
+	ground_y: float
+) -> void:
+	var t: float = minf(1.0, _arc_timer[leg] + delta / maxf(arc_duration, 0.05))
+	_arc_timer[leg] = t
 
-	# SIMBICON torso control: world-frame PD on the pelvis.
-	_apply_torso_pd(command.torso_pitch, command.torso_roll, forward, right)
+	var desired_vel := Vector3(move_input.x, 0.0, move_input.z)
+	var capture_xz := Vector3(com.x, 0.0, com.z) + Vector3(com_vel.x, 0.0, com_vel.z) * capture_lead + desired_vel * 0.14
+	var ideal_spot: Vector3 = capture_xz + right * (stance_half_width * leg.side_sign)
+	ideal_spot.y = ground_y
 
-# ----------------------------------------------------------------------
-#  Bases and COM
-# ----------------------------------------------------------------------
+	var anchor: Vector3 = _anchors[leg]
+	var drift: float = Vector2(ideal_spot.x - anchor.x, ideal_spot.z - anchor.z).length()
+	var other_planted: bool = _arc_timer[other] >= 0.85
+
+	if t >= 1.0 and other_planted and drift > step_radius:
+		_anchors[leg] = ideal_spot
+		_arc_timer[leg] = 0.0
+		t = 0.0
+
+	var lift: float = sin(t * PI) * arc_lift if t < 1.0 else 0.0
+	leg.target_world = _anchors[leg] + Vector3.UP * lift
+	leg.foot_marker.global_position = leg.target_world
+
+func _compute_com_state() -> Dictionary:
+	var w_pos := Vector3.ZERO
+	var w_vel := Vector3.ZERO
+	var total_mass := 0.0
+	for body in [pelvis, left_leg.thigh_body, left_leg.shin_body, right_leg.thigh_body, right_leg.shin_body]:
+		w_pos += body.global_position * body.mass
+		w_vel += body.linear_velocity * body.mass
+		total_mass += body.mass
+	if total_mass <= 0.0:
+		return {"pos": pelvis.global_position, "vel": Vector3.ZERO, "mass": 1.0}
+	return {"pos": w_pos / total_mass, "vel": w_vel / total_mass, "mass": total_mass}
 
 func _forward_xz() -> Vector3:
 	var f: Vector3 = pelvis.global_basis.x
 	f.y = 0.0
-	if f.length_squared() < 1e-6:
-		return Vector3.RIGHT
-	return f.normalized()
-
-func _compute_com() -> Vector3:
-	var weighted: Vector3 = Vector3.ZERO
-	var total_mass: float = 0.0
-
-	for body in [
-		pelvis,
-		left_leg.thigh_body,
-		left_leg.shin_body,
-		right_leg.thigh_body,
-		right_leg.shin_body,
-	]:
-		weighted += body.global_position * body.mass
-		total_mass += body.mass
-
-	if total_mass <= 0.0:
-		return pelvis.global_position
-	return weighted / total_mass
-
-# ----------------------------------------------------------------------
-#  Ground
-# ----------------------------------------------------------------------
+	return f.normalized() if f.length_squared() > 1e-6 else Vector3.RIGHT
 
 func _ground_y_below(point: Vector3) -> float:
 	var origin := Vector3(point.x, point.y + 0.5, point.z)
-	var query := PhysicsRayQueryParameters3D.create(
-		origin,
-		origin + Vector3.DOWN * 5.0,
-		ground_mask
-	)
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + Vector3.DOWN * 5.0, ground_mask)
 	query.exclude = [
 		pelvis.get_rid(),
 		left_leg.thigh_body.get_rid(),
@@ -147,56 +132,34 @@ func _ground_y_below(point: Vector3) -> float:
 		right_leg.thigh_body.get_rid(),
 		right_leg.shin_body.get_rid(),
 	]
-
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
-	if hit.is_empty():
-		return 0.0
-	return hit["position"].y
+	return hit["position"].y if not hit.is_empty() else point.y - left_leg.total_reach
 
-# ----------------------------------------------------------------------
-#  Torso PD
-# ----------------------------------------------------------------------
+func _apply_tilt_spring(_forward: Vector3, right: Vector3) -> void:
+	var desired_up: Vector3 = Vector3.UP.rotated(right, -move_input.length() * 0.05).normalized()
+	var q_tilt := Quaternion(pelvis.global_basis.y.normalized(), desired_up)
+	if q_tilt.w < 0.0:
+		q_tilt = -q_tilt
 
-func _apply_torso_pd(
-	pitch: float,
-	roll: float,
-	forward: Vector3,
-	right: Vector3
-) -> void:
-	var desired_up: Vector3 = Vector3.UP
-	desired_up = desired_up.rotated(right, pitch)
-	desired_up = desired_up.rotated(forward, roll)
-
-	var desired_right: Vector3 = forward.cross(desired_up).normalized()
-	desired_up = desired_right.cross(forward).normalized()
-
-	# Acrobat uses +X as forward, so the basis columns are
-	# X = forward, Y = up, Z = right.
-	var desired_basis := Basis(forward, desired_up, desired_right)
-
-	var current_q: Quaternion = pelvis.global_basis.get_rotation_quaternion()
-	var desired_q: Quaternion = desired_basis.get_rotation_quaternion()
-
-	var error_q: Quaternion = (desired_q * current_q.inverse()).normalized()
-	if error_q.w < 0.0:
-		error_q = -error_q
-
-	var angle: float = 2.0 * acos(clampf(error_q.w, -1.0, 1.0))
-
-	var axis: Vector3 = Vector3.UP
+	var angle: float = q_tilt.get_angle()
+	var axis := Vector3.UP
 	if angle > 0.0001:
-		var sine: float = sqrt(maxf(0.0, 1.0 - error_q.w * error_q.w))
-		if sine > 0.0001:
-			axis = Vector3(error_q.x, error_q.y, error_q.z) / sine
+		var s: float = sqrt(maxf(0.0, 1.0 - q_tilt.w * q_tilt.w))
+		if s > 0.0001:
+			axis = Vector3(q_tilt.x, q_tilt.y, q_tilt.z) / s
 
-	var torque: Vector3 = axis * angle * torso_kp
-	torque -= pelvis.angular_velocity * torso_kd
+	var ang_vel: Vector3 = pelvis.angular_velocity
+	var yaw_vel: Vector3 = Vector3.UP * ang_vel.dot(Vector3.UP)
+	var tilt_vel: Vector3 = ang_vel - yaw_vel
 
-	pelvis.apply_torque(torque.limit_length(max_torso_torque))
+	# Critically damped angular acceleration (omega_n = 14 rad/s, zeta = 1.0),
+	# then mapped through pelvis's actual world-space inertia so kd*dt/I << 1.
+	var omega: float = 14.0
+	var tilt_accel: Vector3 = axis * angle * (omega * omega) - tilt_vel * (2.0 * omega)
+	var yaw_accel: Vector3 = -yaw_vel * 12.0
+	var desired_accel: Vector3 = tilt_accel + yaw_accel
 
-func _place_pole(leg: PegLegIK, forward: Vector3, forward_amount: float, drop: float) -> void:
-	leg.knee_pole.global_position = (
-		leg.hip_world()
-		+ forward * forward_amount
-		+ Vector3.DOWN * drop
-	)
+	var inv_inertia: Basis = pelvis.get_inverse_inertia_tensor()
+	var tau: Vector3 = inv_inertia.inverse() * desired_accel
+	pelvis.apply_torque(tau.limit_length(max_torso_torque))
+

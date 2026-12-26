@@ -19,6 +19,8 @@ glow_enabled = true
 [sub_resource type="BoxShape3D" id="BoxShape3D_iu6y2"]
 size = Vector3(10, 1, 10)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_x75xl"]
+
 [node name="Node3D" type="Node3D" unique_id=1349729359]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=14617227]
@@ -39,4 +41,12 @@ shape = SubResource("BoxShape3D_iu6y2")
 transform = Transform3D(10, 0, 0, 0, 1, 0, 0, 0, 10, 0, 0, 0)
 
 [node name="Acrobat" parent="." unique_id=407861835 instance=ExtResource("2_o62hg")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2896252, 2.805299, -1.3503256)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2896252, 3.4712803, -1.3503256)
+
+[node name="StaticBody3D2" type="StaticBody3D" parent="." unique_id=255242473]
+transform = Transform3D(-3.9911575, -0.11255563, -2.492085, 0, 0.49111664, -1.5124284, -3.1089303, 0.14449573, 3.199268, 1.8365111, 0.65336204, -1.3913126)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D2" unique_id=1174824934]
+shape = SubResource("BoxShape3D_x75xl")
+
+[node name="CSGBox3D" type="CSGBox3D" parent="StaticBody3D2" unique_id=1007852531]

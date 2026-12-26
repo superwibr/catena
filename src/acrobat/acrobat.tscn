@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://dyit3nn3sbjo5" path="res://acrobat/acrobat_rig_controller.gd" id="1_j7n2f"]
 [ext_resource type="Script" uid="uid://da6ist81gwyex" path="res://debug/debug_visible_marker.gd" id="2_0w0o0"]
-[ext_resource type="Script" uid="uid://7wi4cw7bd27g" path="res://acrobat/peg_leg_ik.gd" id="2_naeli"]
 [ext_resource type="Script" uid="uid://dbct2h37w8431" path="res://acrobat/joint_motor_driver.gd" id="3_0w0o0"]
+[ext_resource type="Script" uid="uid://b0t6dqq0tayts" path="res://acrobat/spring_leg_actuator.gd" id="3_wvsuc"]
 [ext_resource type="Script" uid="uid://dmc755p3vw8fv" path="res://acrobat/simbicon_controller.gd" id="5_0w0o0"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_0kuff"]
@@ -23,12 +23,11 @@ height = 1.0
 
 [node name="Acrobat" type="Node3D" unique_id=407861835]
 
-[node name="TargetRig" type="Node3D" parent="." unique_id=1941513264 node_paths=PackedStringArray("pelvis", "left_leg", "right_leg", "simbicon")]
+[node name="TargetRig" type="Node3D" parent="." unique_id=1941513264 node_paths=PackedStringArray("pelvis", "left_leg", "right_leg")]
 script = ExtResource("1_j7n2f")
 pelvis = NodePath("../PhysicsLimbs/Pelvis")
 left_leg = NodePath("LegIK_L")
 right_leg = NodePath("LegIK_R")
-simbicon = NodePath("../Simbicon")
 
 [node name="Targets" type="Node3D" parent="TargetRig" unique_id=1855122742]
 
@@ -50,25 +49,24 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.7088201, 0.15)
 script = ExtResource("2_0w0o0")
 debug_color = Color(0, 0.5654106, 1, 1)
 
-[node name="LegIK_L" type="Node3D" parent="TargetRig" unique_id=1471783541 node_paths=PackedStringArray("pelvis", "thigh_body", "shin_body", "hip_joint", "knee_joint", "foot_target", "knee_pole")]
-script = ExtResource("2_naeli")
+[node name="LegIK_L" type="Node3D" parent="TargetRig" unique_id=1471783541 node_paths=PackedStringArray("pelvis", "thigh_body", "shin_body", "hip_joint", "knee_joint", "foot_marker")]
+script = ExtResource("3_wvsuc")
 pelvis = NodePath("../../PhysicsLimbs/Pelvis")
 thigh_body = NodePath("../../PhysicsLimbs/Thigh_L")
 shin_body = NodePath("../../PhysicsLimbs/Shin_L")
 hip_joint = NodePath("../../Joints/Hip_L")
 knee_joint = NodePath("../../Joints/Knee_L")
-foot_target = NodePath("../Targets/Foot_L")
-knee_pole = NodePath("../Targets/Knee_L")
+foot_marker = NodePath("../Targets/Foot_L")
 
-[node name="LegIK_R" type="Node3D" parent="TargetRig" unique_id=186725702 node_paths=PackedStringArray("pelvis", "thigh_body", "shin_body", "hip_joint", "knee_joint", "foot_target", "knee_pole")]
-script = ExtResource("2_naeli")
+[node name="LegIK_R" type="Node3D" parent="TargetRig" unique_id=186725702 node_paths=PackedStringArray("pelvis", "thigh_body", "shin_body", "hip_joint", "knee_joint", "foot_marker")]
+script = ExtResource("3_wvsuc")
 pelvis = NodePath("../../PhysicsLimbs/Pelvis")
 thigh_body = NodePath("../../PhysicsLimbs/Thigh_R")
 shin_body = NodePath("../../PhysicsLimbs/Shin_R")
 hip_joint = NodePath("../../Joints/Hip_R")
 knee_joint = NodePath("../../Joints/Knee_R")
-foot_target = NodePath("../Targets/Foot_R")
-knee_pole = NodePath("../Targets/Knee_R")
+foot_marker = NodePath("../Targets/Foot_R")
+side_sign = 1.0
 
 [node name="PhysicsLimbs" type="Node3D" parent="." unique_id=941385193]
 
@@ -140,6 +138,7 @@ angular_motor_x/enabled = true
 angular_motor_y/enabled = true
 angular_motor_z/enabled = true
 script = ExtResource("3_0w0o0")
+mode = 2
 
 [node name="Hip_R" type="Generic6DOFJoint3D" parent="Joints" unique_id=551326418]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.15)
@@ -152,6 +151,7 @@ angular_motor_x/enabled = true
 angular_motor_y/enabled = true
 angular_motor_z/enabled = true
 script = ExtResource("3_0w0o0")
+mode = 2
 
 [node name="Knee_L" type="HingeJoint3D" parent="Joints" unique_id=975296684]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.8, -0.15)
@@ -162,6 +162,7 @@ angular_limit/upper = 2.3561945
 angular_limit/lower = 0.0
 motor/enable = true
 script = ExtResource("3_0w0o0")
+mode = 2
 
 [node name="Knee_R" type="HingeJoint3D" parent="Joints" unique_id=2139227863]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.8, 0.15)
@@ -172,6 +173,7 @@ angular_limit/upper = 2.3561945
 angular_limit/lower = 0.0
 motor/enable = true
 script = ExtResource("3_0w0o0")
+mode = 2
 
 [node name="Simbicon" type="Node3D" parent="." unique_id=1222046795]
 script = ExtResource("5_0w0o0")
